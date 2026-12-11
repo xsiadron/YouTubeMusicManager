@@ -3,8 +3,7 @@ function styleSlider(volumeSlider) {
         volumeSlider.style.opacity = "1";
         volumeSlider.style.width = "300px";
 
-        volumeSlider.classList += "focused";
-        volumeSlider.classList += "pressed";
+        volumeSlider.classList.add("focused", "pressed");
     } else {
         console.error("Volume slider not found");
     }
@@ -40,10 +39,10 @@ function updateSliderTextValue() {
             p.id = "custom-volume-value-data";
             p.style.width = "30px";
             p.style.fontWeight = "bolder";
-            p.innerHTML = currentValue;
+            p.textContent = currentValue;
             volumeSlider.appendChild(p);
         } else {
-            existingValue.innerHTML = currentValue;
+            existingValue.textContent = currentValue;
         }
     } else {
         console.error("Slider bar or volume slider not found");
@@ -71,10 +70,17 @@ function modifyVolumeSlider() {
     }
 }
 
+// YouTube Music can re-render these elements, so remember which ones already
+// have an observer instead of attaching a new one on every DOM change.
+const observedElements = new WeakSet();
+
 function observeSlider() {
     let sliderBar = document.getElementById("sliderBar");
 
     if (sliderBar) {
+        if (observedElements.has(sliderBar)) return;
+        observedElements.add(sliderBar);
+
         var observer = new MutationObserver(function (mutationsList) {
             for (var mutation of mutationsList) {
                 if (
@@ -94,8 +100,11 @@ function observeSlider() {
 
 function modifyLeftControls() {
     const targetNode = document.getElementById("left-controls");
+    if (!targetNode) return;
 
     targetNode.style.width = "";
+    if (observedElements.has(targetNode)) return;
+    observedElements.add(targetNode);
 
     const observer = new MutationObserver(function (mutationsList) {
         for (let mutation of mutationsList) {
@@ -121,13 +130,15 @@ function modifyExpand() {
         ".expand-button.style-scope.ytmusic-player-bar",
     );
 
-    expandVolumeSlider.style.display = "none";
-    expandingMenu.style.top = "-10%";
-    arrowIconButton.style.setProperty(
-        "transform",
-        "rotate(180deg)",
-        "important",
-    );
+    if (expandVolumeSlider) expandVolumeSlider.style.display = "none";
+    if (expandingMenu) expandingMenu.style.top = "-10%";
+    if (arrowIconButton) {
+        arrowIconButton.style.setProperty(
+            "transform",
+            "rotate(180deg)",
+            "important",
+        );
+    }
 
     const styleSheets = document.styleSheets;
 
@@ -161,7 +172,6 @@ function modifyExpand() {
     }
 
     applyExpandStyles();
-    window.addEventListener("resize", applyExpandStyles);
 }
 
 function applyExpandStyles() {
@@ -293,13 +303,26 @@ updateSliderTextValue();
 modifyLeftControls();
 modifyExpand();
 setupLowVolumeFix();
+window.addEventListener("resize", applyExpandStyles);
 
-const observer = new MutationObserver((mutations, obs) => {
+// The page mutates constantly (progress bar, lyrics, queue), so batch all
+// changes from a short window into a single pass instead of one per mutation.
+const REAPPLY_DELAY_MS = 200;
+let reapplyTimeoutId = null;
+
+function reapplyModifications() {
+    reapplyTimeoutId = null;
     addEventListeners();
     modifyVolumeSlider();
     modifyLeftControls();
     modifyExpand();
     observeVolumeSliderForLowVolume();
+}
+
+const observer = new MutationObserver(() => {
+    if (reapplyTimeoutId === null) {
+        reapplyTimeoutId = setTimeout(reapplyModifications, REAPPLY_DELAY_MS);
+    }
 });
 
 observer.observe(document.body, { childList: true, subtree: true });
