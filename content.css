@@ -4,37 +4,38 @@
  * !important beats YouTube Music's own inline styles and stylesheet rules.
  */
 
-#volume-slider.ytmusic-player-bar {
+html:not([data-ymm-bar-style="glass"]) #volume-slider.ytmusic-player-bar {
     opacity: 1 !important;
     width: 300px !important;
 }
 
-#volume-slider .slider-knob-inner {
+html:not([data-ymm-bar-style="glass"]) #volume-slider .slider-knob-inner {
     background-color: #fff !important;
     border-color: #fff !important;
 }
 
-#volume-slider #primaryProgress {
+html:not([data-ymm-bar-style="glass"]) #volume-slider #primaryProgress {
     background: #fff !important;
 }
 
 /* YouTube Music sets a fixed inline width here; let it size to its content. */
-#left-controls.ytmusic-player-bar {
+html:not([data-ymm-bar-style="glass"]) #left-controls.ytmusic-player-bar {
     width: auto !important;
 }
 
-#expand-volume-slider {
+html:not([data-ymm-bar-style="glass"]) #expand-volume-slider {
     display: none !important;
 }
 
-#expanding-menu {
+html:not([data-ymm-bar-style="glass"]) #expanding-menu {
     top: -10% !important;
 }
 
-.expand-button.ytmusic-player-bar {
+html:not([data-ymm-bar-style="glass"]) .expand-button.ytmusic-player-bar {
     transform: rotate(180deg) !important;
 }
 
+/* Narrow-window layout, shared by both bar styles. */
 @media (max-width: 935px) {
     .thumbnail-image-wrapper.ytmusic-player-bar,
     .image.ytmusic-player-bar,

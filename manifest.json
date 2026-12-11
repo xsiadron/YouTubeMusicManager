@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "YouTube Music Manager",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "Extension adds volume percentages, improves slider responsiveness, and features Auto-Pause to smartly manage playback with media.",
   "action": {
     "default_icon": {
@@ -25,7 +25,8 @@
         "index.js"
       ],
       "css": [
-        "content.css"
+        "content.css",
+        "bar-glass.css"
       ],
       "run_at": "document_end"
     }

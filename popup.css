@@ -94,6 +94,19 @@ input:checked + .slider:before {
     letter-spacing: 0.01em;
     color: #fff;
 }
+.dev-badge {
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: #1e8e3e;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: default;
+}
+.dev-badge[hidden] {
+    display: none;
+}
 .divider {
     height: 1px;
     background: linear-gradient(90deg, #232323 0%, #333 100%);
@@ -415,10 +428,152 @@ input:checked + .slider:before {
 .auto-pause-row {
     justify-content: center;
     align-items: center;
-    padding: 40px 0 40px 0;
+    padding: 24px 0 28px 0;
     width: 100%;
     display: flex;
     flex-direction: row;
+}
+
+/* ---- Player bar style picker ---- */
+.bar-style {
+    margin: 0;
+    padding: 20px 28px 18px 28px;
+    border: 0;
+}
+.bar-style-title {
+    padding: 0;
+    margin-bottom: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+}
+.bar-style-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+.bar-style-option {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 10px;
+    background: #181818;
+    box-shadow: inset 0 0 0 1.5px #333;
+    cursor: pointer;
+    transition: box-shadow 0.15s, background 0.15s;
+}
+.bar-style-option:hover {
+    background: #1c1c1c;
+    box-shadow: inset 0 0 0 1.5px #555;
+}
+.bar-style-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.bar-style-option:has(input:checked) {
+    background: #2a1218;
+    box-shadow: inset 0 0 0 2px #ff0033;
+}
+.bar-style-option:has(input:focus-visible) {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+.bar-style-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: #e0e0e0;
+    text-align: center;
+}
+.bar-style-hint {
+    margin: 10px 0 0 0;
+    font-size: 12px;
+    color: #9e9e9e;
+    text-align: center;
+}
+
+/* Mini previews of each bar: 100% wide, 36px tall. */
+.bar-style-preview {
+    position: relative;
+    display: block;
+    height: 36px;
+    border-radius: 6px;
+    overflow: hidden;
+}
+.bar-style-preview span {
+    position: absolute;
+    display: block;
+}
+.bar-style-preview-classic {
+    background: #212121;
+}
+.bar-style-preview-classic .pv-progress {
+    top: 0;
+    left: 0;
+    width: 40%;
+    height: 2px;
+    background: #ff0033;
+}
+.bar-style-preview-classic .pv-play {
+    top: 11px;
+    left: 8px;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 7px 0 7px 11px;
+    border-color: transparent transparent transparent #fff;
+}
+.bar-style-preview-classic .pv-info {
+    top: 13px;
+    left: 30%;
+    width: 36%;
+    height: 10px;
+    border-radius: 2px;
+    background: #4a4a4a;
+}
+.bar-style-preview-classic .pv-volume,
+.bar-style-preview-glass .pv-volume {
+    top: 17px;
+    right: 8px;
+    width: 18%;
+    height: 2px;
+    border-radius: 2px;
+    background: #fff;
+}
+.bar-style-preview-glass {
+    background:
+        radial-gradient(circle at 25% 10%, #7a1d27 0, transparent 45%),
+        radial-gradient(circle at 75% 90%, #1f3f78 0, transparent 45%),
+        #141416;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.bar-style-preview-glass .pv-card {
+    top: 6px;
+    left: 6px;
+    width: 26%;
+    height: 24px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.bar-style-preview-glass .pv-play {
+    top: 5px;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    margin-left: -8px;
+    border-radius: 50%;
+    background: #fff;
+}
+.bar-style-preview-glass .pv-seek {
+    top: 27px;
+    left: 34%;
+    width: 32%;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #ff0033 40%, rgba(255, 255, 255, 0.3) 40%);
 }
 
 @media (max-width: 400px) {
