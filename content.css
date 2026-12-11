@@ -1,0 +1,62 @@
+/*
+ * Injected by Chrome before YouTube Music builds the page, so these styles
+ * apply the moment the player bar appears instead of waiting for index.js.
+ * !important beats YouTube Music's own inline styles and stylesheet rules.
+ */
+
+#volume-slider.ytmusic-player-bar {
+    opacity: 1 !important;
+    width: 300px !important;
+}
+
+#volume-slider .slider-knob-inner {
+    background-color: #fff !important;
+    border-color: #fff !important;
+}
+
+#volume-slider #primaryProgress {
+    background: #fff !important;
+}
+
+/* YouTube Music sets a fixed inline width here; let it size to its content. */
+#left-controls.ytmusic-player-bar {
+    width: auto !important;
+}
+
+#expand-volume-slider {
+    display: none !important;
+}
+
+#expanding-menu {
+    top: -10% !important;
+}
+
+.expand-button.ytmusic-player-bar {
+    transform: rotate(180deg) !important;
+}
+
+@media (max-width: 935px) {
+    .thumbnail-image-wrapper.ytmusic-player-bar,
+    .image.ytmusic-player-bar,
+    .time-info.ytmusic-player-bar,
+    .thumbs.ytmusic-player-bar {
+        position: absolute !important;
+        margin-bottom: 100px !important;
+        padding: 10px !important;
+        background-color: #202020 !important;
+        width: 100vw !important;
+        left: 0 !important;
+    }
+
+    .image.ytmusic-player-bar {
+        width: 52px !important;
+        height: 52px !important;
+        padding: 0 !important;
+        transform: translate(0px, -18px) !important;
+    }
+
+    .thumbs.ytmusic-player-bar {
+        margin-left: 52px !important;
+        transform: translateY(-10px) !important;
+    }
+}

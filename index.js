@@ -1,28 +1,7 @@
+// Static styles live in content.css; only class changes need JavaScript.
 function styleSlider(volumeSlider) {
     if (volumeSlider) {
-        volumeSlider.style.opacity = "1";
-        volumeSlider.style.width = "300px";
-
         volumeSlider.classList.add("focused", "pressed");
-    } else {
-        console.error("Volume slider not found");
-    }
-}
-
-function styleProgressBar(progressBar) {
-    if (progressBar) {
-        progressBar.style.background = "#fff";
-    } else {
-        console.error("Progress bar not found");
-    }
-}
-
-function styleKnob(knob) {
-    if (knob) {
-        knob.style.backgroundColor = "#fff";
-        knob.style.borderColor = "#fff";
-    } else {
-        console.error("Slider knob not found");
     }
 }
 
@@ -53,20 +32,8 @@ function modifyVolumeSlider() {
     const volumeSlider = document.querySelector("#volume-slider");
     styleSlider(volumeSlider);
 
-    const knob = document.querySelector(
-        ".slider-knob-inner.style-scope.tp-yt-paper-slider",
-    );
-    styleKnob(knob);
-
-    const progressBar = document.getElementById("primaryProgress");
-    styleProgressBar(progressBar);
-
-    if (volumeSlider && knob && progressBar) {
+    if (volumeSlider) {
         observeSlider();
-    } else {
-        console.error(
-            "Cannot observe: missing volume slider, knob, or progress bar",
-        );
     }
 }
 
@@ -93,53 +60,15 @@ function observeSlider() {
         });
 
         observer.observe(sliderBar, { attributes: true });
+        updateSliderTextValue();
     } else {
         console.error("Slider bar not found for observation");
     }
 }
 
-function modifyLeftControls() {
-    const targetNode = document.getElementById("left-controls");
-    if (!targetNode) return;
-
-    targetNode.style.width = "";
-    if (observedElements.has(targetNode)) return;
-    observedElements.add(targetNode);
-
-    const observer = new MutationObserver(function (mutationsList) {
-        for (let mutation of mutationsList) {
-            if (
-                mutation.attributeName === "style" &&
-                targetNode.style.width !== ""
-            ) {
-                targetNode.style.width = "";
-            }
-        }
-    });
-
-    observer.observe(targetNode, {
-        attributes: true,
-        attributeFilter: ["style"],
-    });
-}
-
-function modifyExpand() {
-    const expandVolumeSlider = document.getElementById("expand-volume-slider");
-    const expandingMenu = document.getElementById("expanding-menu");
-    const arrowIconButton = document.querySelector(
-        ".expand-button.style-scope.ytmusic-player-bar",
-    );
-
-    if (expandVolumeSlider) expandVolumeSlider.style.display = "none";
-    if (expandingMenu) expandingMenu.style.top = "-10%";
-    if (arrowIconButton) {
-        arrowIconButton.style.setProperty(
-            "transform",
-            "rotate(180deg)",
-            "important",
-        );
-    }
-
+// YouTube Music's own narrow-layout rules fight the layout in content.css.
+// Scanning every stylesheet is expensive, so this runs throttled.
+function removeNarrowLayoutRules() {
     const styleSheets = document.styleSheets;
 
     for (let i = 0; i < styleSheets.length; i++) {
@@ -169,69 +98,6 @@ function modifyExpand() {
         } catch (e) {
             console.log("Could not access stylesheet: ", e);
         }
-    }
-
-    applyExpandStyles();
-}
-
-function applyExpandStyles() {
-    const elements = document.querySelectorAll(
-        ".thumbnail-image-wrapper.ytmusic-player-bar, .image.ytmusic-player-bar, .time-info.ytmusic-player-bar, .thumbs.ytmusic-player-bar",
-    );
-
-    const imageElements = document.querySelectorAll(
-        ".image.ytmusic-player-bar",
-    );
-    const thumbsElements = document.querySelectorAll(
-        ".thumbs.ytmusic-player-bar",
-    );
-
-    if (window.innerWidth <= 935) {
-        elements.forEach((element) => {
-            element.style.position = "absolute";
-            element.style.marginBottom = "100px";
-            element.style.padding = "10px";
-            element.style.backgroundColor = "#202020";
-            element.style.width = "100vw";
-            element.style.left = "0";
-        });
-
-        imageElements.forEach((imageElement) => {
-            imageElement.style.width = "52px";
-            imageElement.style.height = "52px";
-            imageElement.style.padding = "";
-            imageElement.style.transform = "translate(0px, -18px)";
-        });
-
-        thumbsElements.forEach((thumbsElement) => {
-            thumbsElement.style.marginLeft = "52px";
-            thumbsElement.style.transform = "translateY(-10px)";
-        });
-    } else {
-        const elements = document.querySelectorAll(
-            ".thumbnail-image-wrapper.ytmusic-player-bar, .image.ytmusic-player-bar, .time-info.ytmusic-player-bar, .thumbs.ytmusic-player-bar",
-        );
-
-        elements.forEach((element) => {
-            element.style.position = "";
-            element.style.marginBottom = "";
-            element.style.padding = "";
-            element.style.backgroundColor = "";
-            element.style.width = "";
-            element.style.left = "";
-        });
-
-        imageElements.forEach((imageElement) => {
-            imageElement.style.width = "";
-            imageElement.style.height = "";
-            imageElement.style.padding = "";
-            imageElement.style.transform = "";
-        });
-
-        thumbsElements.forEach((thumbsElement) => {
-            thumbsElement.style.marginLeft = "";
-            thumbsElement.style.transform = "";
-        });
     }
 }
 
@@ -292,37 +158,33 @@ function addEventListeners() {
     const playerBar = document.querySelector(".ytmusic-player-bar");
     if (playerBar) {
         playerBar.addEventListener("mouseover", modifyVolumeSlider);
-    } else {
-        console.error("Player bar not found for adding event listeners");
     }
 }
 
 modifyVolumeSlider();
 addEventListeners();
 updateSliderTextValue();
-modifyLeftControls();
-modifyExpand();
+removeNarrowLayoutRules();
 setupLowVolumeFix();
-window.addEventListener("resize", applyExpandStyles);
 
-// The page mutates constantly (progress bar, lyrics, queue), so batch all
-// changes from a short window into a single pass instead of one per mutation.
-const REAPPLY_DELAY_MS = 200;
-let reapplyTimeoutId = null;
+// The stylesheet scan is throttled with a timer; the rest is cheap and runs
+// directly in the observer callback.
+const RULE_CLEANUP_DELAY_MS = 500;
+let ruleCleanupTimeoutId = null;
 
-function reapplyModifications() {
-    reapplyTimeoutId = null;
-    addEventListeners();
-    modifyVolumeSlider();
-    modifyLeftControls();
-    modifyExpand();
-    observeVolumeSliderForLowVolume();
+function scheduleRuleCleanup() {
+    if (ruleCleanupTimeoutId !== null) return;
+    ruleCleanupTimeoutId = setTimeout(() => {
+        ruleCleanupTimeoutId = null;
+        removeNarrowLayoutRules();
+    }, RULE_CLEANUP_DELAY_MS);
 }
 
 const observer = new MutationObserver(() => {
-    if (reapplyTimeoutId === null) {
-        reapplyTimeoutId = setTimeout(reapplyModifications, REAPPLY_DELAY_MS);
-    }
+    addEventListeners();
+    modifyVolumeSlider();
+    observeVolumeSliderForLowVolume();
+    scheduleRuleCleanup();
 });
 
 observer.observe(document.body, { childList: true, subtree: true });
