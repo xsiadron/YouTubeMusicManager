@@ -3,8 +3,15 @@
 // inserts nodes inside its controls (except the volume label), because YouTube
 // Music re-renders them and foreign children broke that.
 
+// The player bar at the bottom of the window. YouTube Music also renders a
+// second, usually hidden ytmusic-player-bar inside the player page, which a
+// bare "ytmusic-player-bar" selector can match first.
+function getPlayerBar() {
+    return document.querySelector('ytmusic-player-bar[slot="player-bar"]');
+}
+
 function getVolumeSlider() {
-    return document.querySelector("ytmusic-player-bar #volume-slider");
+    return getPlayerBar()?.querySelector("#volume-slider") ?? null;
 }
 
 // The volume slider and the seek bar both contain a #sliderBar.
@@ -141,20 +148,152 @@ function setupLowVolumeFix() {
 // ---- Player bar style ("classic" or "glass"), chosen in the popup ----
 
 const BAR_STYLE_KEY = "barStyle";
-const DEFAULT_BAR_STYLE = "classic";
+// Glass is the default since 1.3.1. Only an explicit "classic" choice,
+// saved by the popup or the notice below, keeps the classic look.
+const DEFAULT_BAR_STYLE = "glass";
+
+// Last style seen, cached in the page's localStorage so the right style is
+// on from the first frame; chrome.storage only answers asynchronously.
+const BAR_STYLE_CACHE_KEY = "ymm-bar-style";
+
+function readCachedBarStyle() {
+    try {
+        return localStorage.getItem(BAR_STYLE_CACHE_KEY);
+    } catch {
+        return null;
+    }
+}
 
 function applyBarStyle(style) {
-    document.documentElement.dataset.ymmBarStyle =
-        style === "glass" ? "glass" : DEFAULT_BAR_STYLE;
+    const next = style === "classic" ? "classic" : DEFAULT_BAR_STYLE;
+    document.documentElement.dataset.ymmBarStyle = next;
+    try {
+        localStorage.setItem(BAR_STYLE_CACHE_KEY, next);
+    } catch {
+        // Storage blocked: only the first frame can show the wrong style.
+    }
     // Text widths change with the style: measure the marquee again.
     marqueeKey = null;
     scheduleUpdate();
 }
 
+// ---- One-time notice: Glass is the new default ----
+//
+// Shown once to everyone who never picked a style themselves. It says how
+// to go back to Classic and that the volume and slider fixes stay on.
+// This is our own node on <body>, outside YouTube Music's components.
+
+const NOTICE_SEEN_KEY = "glassNoticeSeen";
+const NOTICE_ID = "ymm-notice";
+const NOTICE_DELAY_MS = 1500;
+const NOTICE_CONFIRM_MS = 6000;
+
+function createNoticeButton(label, className, onClick) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = className;
+    button.textContent = label;
+    button.addEventListener("click", onClick);
+    return button;
+}
+
+function closeNotice(notice) {
+    notice.classList.remove("ymm-notice-visible");
+    setTimeout(() => notice.remove(), 300);
+}
+
+// Brand row, so it is clear the notice comes from the extension and not
+// from YouTube Music itself.
+function createNoticeBrand() {
+    const brand = document.createElement("div");
+    brand.className = "ymm-notice-brand";
+    const logo = document.createElement("img");
+    logo.src = chrome.runtime.getURL("icon.png");
+    logo.alt = "";
+    const name = document.createElement("span");
+    name.textContent = "YouTube Music Manager";
+    const tag = document.createElement("span");
+    tag.className = "ymm-notice-tag";
+    tag.textContent = "Extension";
+    brand.append(logo, name, tag);
+    return brand;
+}
+
+function renderNotice(notice, { title, text, actions }) {
+    const heading = document.createElement("p");
+    heading.className = "ymm-notice-title";
+    heading.textContent = title;
+    const body = document.createElement("p");
+    body.className = "ymm-notice-text";
+    body.textContent = text;
+    const row = document.createElement("div");
+    row.className = "ymm-notice-actions";
+    row.append(...actions);
+    notice.replaceChildren(createNoticeBrand(), heading, body, row);
+}
+
+function showGlassNotice() {
+    if (document.getElementById(NOTICE_ID)) return;
+    // Seen once it appears: it is not shown again on the next page load.
+    chrome.storage.sync.set({ [NOTICE_SEEN_KEY]: true });
+
+    const notice = document.createElement("div");
+    notice.id = NOTICE_ID;
+    notice.setAttribute("role", "status");
+    notice.setAttribute("aria-label", "YouTube Music Manager extension");
+
+    const showIntro = () =>
+        renderNotice(notice, {
+            title: "New look: Glass player bar",
+            text: "Prefer the original look? Switch back to Classic anytime. Volume percentages and the more responsive slider stay on either way.",
+            actions: [
+                createNoticeButton(
+                    "Switch to Classic",
+                    "ymm-notice-secondary",
+                    switchToClassic,
+                ),
+                createNoticeButton("Keep Glass", "ymm-notice-primary", () => {
+                    chrome.storage.sync.set({ [BAR_STYLE_KEY]: "glass" });
+                    closeNotice(notice);
+                }),
+            ],
+        });
+
+    let closeTimeoutId = null;
+    function switchToClassic() {
+        chrome.storage.sync.set({ [BAR_STYLE_KEY]: "classic" });
+        renderNotice(notice, {
+            title: "Switched to Classic",
+            text: "You can change the style anytime in the extension popup.",
+            actions: [
+                createNoticeButton("Undo", "ymm-notice-secondary", () => {
+                    clearTimeout(closeTimeoutId);
+                    chrome.storage.sync.remove(BAR_STYLE_KEY);
+                    showIntro();
+                }),
+                createNoticeButton("Done", "ymm-notice-primary", () => {
+                    clearTimeout(closeTimeoutId);
+                    closeNotice(notice);
+                }),
+            ],
+        });
+        closeTimeoutId = setTimeout(() => closeNotice(notice), NOTICE_CONFIRM_MS);
+    }
+
+    showIntro();
+    document.body.appendChild(notice);
+    requestAnimationFrame(() =>
+        requestAnimationFrame(() => notice.classList.add("ymm-notice-visible")),
+    );
+}
+
 function setupBarStyle() {
-    applyBarStyle(DEFAULT_BAR_STYLE);
-    chrome.storage.sync.get([BAR_STYLE_KEY], (res) => {
+    applyBarStyle(readCachedBarStyle());
+    chrome.storage.sync.get([BAR_STYLE_KEY, NOTICE_SEEN_KEY], (res) => {
         applyBarStyle(res[BAR_STYLE_KEY]);
+        if (!res[BAR_STYLE_KEY] && !res[NOTICE_SEEN_KEY]) {
+            setTimeout(showGlassNotice, NOTICE_DELAY_MS);
+        }
     });
     // Switching in the popup restyles open tabs without a reload.
     chrome.storage.onChanged.addListener((changes, areaName) => {
@@ -188,7 +327,7 @@ function syncTimeLabels(playerBar, timeInfo) {
 }
 
 function setupTimeLabels() {
-    const playerBar = document.querySelector("ytmusic-player-bar");
+    const playerBar = getPlayerBar();
     const timeInfo = playerBar?.querySelector(".time-info");
     if (!timeInfo || observedElements.has(timeInfo)) return;
     observedElements.add(timeInfo);
@@ -268,7 +407,7 @@ function syncArtwork(playerBar, image) {
 }
 
 function setupArtwork() {
-    const playerBar = document.querySelector("ytmusic-player-bar");
+    const playerBar = getPlayerBar();
     const image = playerBar?.querySelector(".thumbnail-image-wrapper .image");
     if (!image || observedElements.has(image)) return;
     observedElements.add(image);
@@ -509,7 +648,7 @@ function updateMarquees(info, title, byline) {
 }
 
 function updateNowPlaying() {
-    const playerBar = document.querySelector("ytmusic-player-bar");
+    const playerBar = getPlayerBar();
     const info = playerBar?.querySelector(".content-info-wrapper");
     const title = info?.querySelector(".title");
     const byline = info?.querySelector(".byline");
@@ -528,9 +667,7 @@ const PENDING_ATTR = "data-ymm-pending";
 const PENDING_TIMEOUT_MS = 1500;
 
 function setupInstantPlayPause() {
-    const button = document.querySelector(
-        "ytmusic-player-bar #play-pause-button",
-    );
+    const button = getPlayerBar()?.querySelector("#play-pause-button");
     if (!button || observedElements.has(button)) return;
     observedElements.add(button);
 
@@ -567,7 +704,7 @@ function setupInstantPlayPause() {
 
 // The ad flag is an attribute change, which the body observer does not see.
 function observeAdFlag() {
-    const playerBar = document.querySelector("ytmusic-player-bar");
+    const playerBar = getPlayerBar();
     if (!playerBar || observedElements.has(playerBar)) return;
     observedElements.add(playerBar);
     new MutationObserver(scheduleUpdate).observe(playerBar, {

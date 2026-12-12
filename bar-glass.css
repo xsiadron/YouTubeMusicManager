@@ -22,7 +22,7 @@ html[data-ymm-bar-style="glass"] #player-bar-background {
  * above it (::before) a dim glow of the current cover art, so the tint
  * follows each track while the bar stays dark.
  */
-html[data-ymm-bar-style="glass"] ytmusic-player-bar {
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] {
     height: 88px !important;
     box-sizing: border-box !important;
     background:
@@ -53,7 +53,7 @@ html[data-ymm-bar-style="glass"] ytmusic-player-bar {
  * 80px larger on each side so the blur has colour to sample at the edges,
  * then clipped back to the bar.
  */
-html[data-ymm-bar-style="glass"] ytmusic-player-bar::before {
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"]::before {
     content: "";
     position: absolute;
     inset: -80px;
@@ -68,584 +68,747 @@ html[data-ymm-bar-style="glass"] ytmusic-player-bar::before {
     clip-path: inset(80px);
 }
 
-/* Byline runs the script moved out: views and likes. */
-html[data-ymm-bar-style="glass"] ytmusic-player-bar .ymm-stat {
+/*
+ * Below 616px YouTube Music switches to its mobile bar: a 48px video
+ * preview fixed over the bottom left corner and its own right-hand
+ * controls. Glass keeps its own card and controls instead.
+ */
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .mweb-thumbnail-image-wrapper,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #right-controls-mweb {
     display: none !important;
 }
 
-@media (min-width: 1240px) {
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar {
-        /*
-         * Both sides are 1fr + 177px so the 500px centre stays centred.
-         * Columns, by line number:
-         * 1 card 2 card 3 elapsed 4 pad 5 shuffle 6 prev 7 play 8 next
-         * 9 repeat 10 pad 11 duration 12 captions 13 expand 14 divider
-         * 15 volume slider 16 percent 17 mute 18
-         */
-        display: grid !important;
-        grid-template-columns:
-            minmax(0, 1fr) 177px
-            40px 96px 44px 44px 52px 44px 44px 96px 40px
-            40px 40px 13px minmax(0, 1fr) 44px 40px !important;
-        grid-template-rows: minmax(0, 1fr) 40px 16px minmax(0, 1fr) !important;
-        grid-template-areas: none !important;
-        align-items: center !important;
-        padding: 0 12px 0 10px !important;
-        column-gap: 0 !important;
-        row-gap: 2px !important;
-    }
+html[data-ymm-bar-style="glass"] ytmusic-player[player-ui-state="PLAYER_BAR_ONLY"] {
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
 
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #left-controls,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .left-controls-buttons,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #right-controls,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .right-controls-buttons {
-        display: contents !important;
-    }
+/* Byline runs the script moved out: views and likes. */
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .ymm-stat {
+    display: none !important;
+}
 
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .time-info,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #hover-time-info,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #expanding-menu {
-        display: none !important;
-    }
-
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] {
     /*
-     * While a play/pause click loads, YouTube Music hides the button and
-     * shows a spinner in its place. The spinner has no cell in this grid,
-     * so keep the button (and its current icon) up until the icon swaps.
+     * Columns, by line number:
+     * 1 card 2 card 3 elapsed 4 pad 5 shuffle 6 prev 7 play 8 next
+     * 9 repeat 10 pad 11 duration 12 captions 13 expand 14 divider
+     * 15 volume slider 16 percent 17 mute 18
+     * Both sides are 1fr + --ymm-side so the transport stays centred;
+     * --ymm-side matches the fixed right columns 12 to 17. The breakpoints
+     * at the end of the file shrink or drop columns as the window narrows.
      */
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #play-pause-button[hidden] {
+    --ymm-pad: 96px;
+    --ymm-shuffle: 44px;
+    --ymm-captions: 40px;
+    --ymm-expand: 40px;
+    --ymm-side: calc(var(--ymm-captions) + var(--ymm-expand) + 97px);
+    display: grid !important;
+    grid-template-columns:
+        minmax(0, 1fr) var(--ymm-side)
+        40px var(--ymm-pad) var(--ymm-shuffle) 44px 52px 44px
+        var(--ymm-shuffle) var(--ymm-pad) 40px
+        var(--ymm-captions) var(--ymm-expand) 13px minmax(0, 1fr) 44px 40px !important;
+    grid-template-rows: minmax(0, 1fr) 40px 16px minmax(0, 1fr) !important;
+    grid-template-areas: none !important;
+    align-items: center !important;
+    padding: 0 12px 0 10px !important;
+    column-gap: 0 !important;
+    row-gap: 2px !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #left-controls,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .left-controls-buttons,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #right-controls,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .right-controls-buttons {
+    display: contents !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .time-info,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #hover-time-info,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #expanding-menu {
+    display: none !important;
+}
+
+/*
+ * While a play/pause click loads, YouTube Music hides the button and
+ * shows a spinner in its place. The spinner has no cell in this grid,
+ * so keep the button (and its current icon) up until the icon swaps.
+ */
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #play-pause-button[hidden] {
+    display: block !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .spinner-container {
+    display: none !important;
+}
+
+/*
+ * Instant feedback: on click the script sets data-ymm-pending to the
+ * state the player is heading to, and this draws that icon (YouTube
+ * Music's own shapes) until YouTube swaps its icon about 250 ms later.
+ */
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #play-pause-button[data-ymm-pending] yt-icon {
+    opacity: 0 !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #play-pause-button[data-ymm-pending]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 22px;
+    height: 22px;
+    background: #0f0f0f;
+    -webkit-mask: var(--ymm-pending-icon) center / contain no-repeat;
+    mask: var(--ymm-pending-icon) center / contain no-repeat;
+    pointer-events: none;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #play-pause-button[data-ymm-pending="pause"] {
+    --ymm-pending-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 3A1.5 1.5 0 005 4.5v15A1.5 1.5 0 006.5 21h2a1.5 1.5 0 001.5-1.5v-15A1.5 1.5 0 008.5 3h-2Zm9 0A1.5 1.5 0 0014 4.5v15a1.5 1.5 0 001.5 1.5h2a1.5 1.5 0 001.5-1.5v-15A1.5 1.5 0 0017.5 3h-2Z'/%3E%3C/svg%3E");
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #play-pause-button[data-ymm-pending="play"] {
+    --ymm-pending-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 4.623V19.38a1.5 1.5 0 002.26 1.29L22 12 7.26 3.33A1.5 1.5 0 005 4.623Z'/%3E%3C/svg%3E");
+}
+
+/*
+ * Every YouTube Music icon button wraps a <button> with a fixed pixel
+ * size. Make it fill its host so the icon centres at any host size.
+ */
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] yt-icon-button {
+    padding: 0 !important;
+    box-sizing: border-box !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] yt-icon-button > #button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] yt-icon-button yt-icon {
+    width: 20px !important;
+    height: 20px !important;
+}
+
+/* ---- Now playing card ---- */
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .middle-controls {
+    grid-column: 1 / 3 !important;
+    grid-row: 1 / -1 !important;
+    justify-self: stretch !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px;
+    width: auto !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: 64px !important;
+    box-sizing: border-box;
+    margin: 0 !important;
+    padding: 6px !important;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.07);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
+/*
+ * Track change: the wrapper paints the previous cover (--ymm-art-under,
+ * set by the script) under the image, or a shimmering placeholder before
+ * the first one. The image stays invisible until loaded (no broken-image
+ * icon); the script then fades it in over the old cover.
+ */
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .thumbnail-image-wrapper {
+    flex: none !important;
+    width: 52px !important;
+    height: 52px !important;
+    margin: 0 !important;
+    border-radius: 10px;
+    overflow: hidden;
+    background:
+        var(--ymm-art-under, none) center / cover no-repeat,
+        linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%) -150% 0 / 200% 100% no-repeat,
+        rgba(255, 255, 255, 0.08);
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .thumbnail-image-wrapper:not([data-ymm-art="ready"]) {
+    animation: ymm-shimmer-art 1.4s linear infinite;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .thumbnail-image-wrapper .image {
+    width: 52px !important;
+    height: 52px !important;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .thumbnail-image-wrapper:not([data-ymm-art="ready"]) .image {
+    opacity: 0;
+}
+
+/* Between tracks: a skeleton of the title and byline instead of a gap. */
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .middle-controls[data-ymm-loading] .content-info-wrapper {
+    align-self: stretch !important;
+    border-radius: 6px;
+    background:
+        linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%) -150% 0 / 200% 100% no-repeat,
+        linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12)) 0 12px / 55% 12px no-repeat,
+        linear-gradient(rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.07)) 0 32px / 35% 10px no-repeat;
+    animation: ymm-shimmer-text 1.4s linear infinite;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .middle-controls[data-ymm-loading] .content-info-wrapper > * {
+    opacity: 0;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .content-info-wrapper {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+}
+
+/*
+ * Title and byline keep their full width and are clipped by the info
+ * wrapper; the script adds ymm-marquee when they overflow, with the
+ * overflow in --ymm-marquee-distance.
+ */
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .content-info-wrapper .title,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .content-info-wrapper .byline {
+    flex: none !important;
+    width: max-content !important;
+    max-width: none !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .ymm-marquee {
+    animation: ymm-marquee var(--ymm-marquee-duration, 8s) ease-in-out
+        infinite alternate;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .content-info-wrapper:hover .ymm-marquee {
+    animation-play-state: paused;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .content-info-wrapper .title {
+    font-size: 15px !important;
+    font-weight: 500 !important;
+    line-height: 20px !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .content-info-wrapper .byline-wrapper,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .content-info-wrapper .byline {
+    font-size: 12px !important;
+    line-height: 16px !important;
+    color: #d6d6d6 !important;
+}
+
+/*
+ * Divider | views above the like pill | menu. Songs have no counts:
+ * then the pill is centred on its own. The middle column has a fixed
+ * width so the card keeps its layout from track to track.
+ */
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .middle-controls-buttons {
+    flex: none !important;
+    display: grid !important;
+    grid-template-columns: 1px 132px 28px;
+    grid-template-rows: auto auto;
+    align-items: center;
+    justify-items: center;
+    column-gap: 8px;
+    row-gap: 3px;
+    margin: 0 !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .middle-controls-buttons::before {
+    content: "";
+    grid-column: 1;
+    grid-row: 1 / -1;
+    width: 1px;
+    height: 36px;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/*
+ * Counts and times come from data-ymm-* attributes the script sets on
+ * YouTube Music's own elements and are drawn as pseudo-elements: adding
+ * nodes inside its controls broke its re-rendering.
+ */
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .middle-controls-buttons[data-ymm-views]::after {
+    content: attr(data-ymm-views);
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 11px;
+    line-height: 13px;
+    color: #aaaaaa;
+    white-space: nowrap;
+    max-width: 132px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .middle-controls-buttons:not([data-ymm-views]) {
+    row-gap: 0;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .middle-controls-buttons:not([data-ymm-views]) #like-button-renderer {
+    grid-row: 1 / -1;
+}
+
+/* Like / dislike as one wide, low pill: [thumb up  56 mln | thumb down]. */
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #like-button-renderer {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex !important;
+    align-items: center;
+    height: 24px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #like-button-renderer > .like-button-wrapper {
+    order: 0;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #like-button-renderer[data-ymm-likes]::after {
+    content: attr(data-ymm-likes);
+    display: block;
+    order: 1;
+    padding: 0 10px 0 0;
+    font-size: 11px;
+    line-height: 24px;
+    color: #e0e0e0;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #like-button-renderer > yt-button-shape {
+    order: 2;
+    box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.12);
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #like-button-renderer yt-button-shape,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #like-button-renderer > .like-button-wrapper {
+    display: flex !important;
+    width: auto !important;
+    height: 24px !important;
+    margin: 0 !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #like-button-renderer button {
+    width: 40px !important;
+    min-width: 0 !important;
+    height: 24px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #like-button-renderer .ytSpecButtonShapeNextIcon,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #like-button-renderer .ytSpecButtonShapeNextIcon > * {
+    width: 16px !important;
+    height: 16px !important;
+}
+
+/* The "more" (three dots) menu. */
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .middle-controls-buttons ytmusic-menu-renderer {
+    grid-column: 3;
+    grid-row: 1 / -1;
+    margin: 0 !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .middle-controls-buttons ytmusic-menu-renderer button {
+    width: 28px !important;
+    min-width: 0 !important;
+    height: 28px !important;
+    padding: 0 !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .middle-controls-buttons ytmusic-menu-renderer .ytSpecButtonShapeNextIcon,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .middle-controls-buttons ytmusic-menu-renderer .ytSpecButtonShapeNextIcon > * {
+    width: 18px !important;
+    height: 18px !important;
+}
+
+/* ---- Transport ---- */
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .shuffle,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .previous-button,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #play-pause-button,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .next-button,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .repeat {
+    grid-row: 2 !important;
+    justify-self: center !important;
+    align-self: center !important;
+    margin: 0 !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .shuffle {
+    grid-column: 5 !important;
+}
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .previous-button {
+    grid-column: 6 !important;
+}
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #play-pause-button {
+    grid-column: 7 !important;
+}
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .next-button {
+    grid-column: 8 !important;
+}
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .repeat {
+    grid-column: 9 !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .shuffle,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .previous-button,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .next-button,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .repeat,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .volume,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .captions,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .toggle-player-page-button {
+    width: 32px !important;
+    height: 32px !important;
+    color: #c8c8c8 !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #play-pause-button {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #0f0f0f !important;
+    --iron-icon-fill-color: #0f0f0f;
+    transition: transform 0.15s;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #play-pause-button:hover {
+    transform: scale(1.06);
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #play-pause-button yt-icon {
+    width: 22px !important;
+    height: 22px !important;
+    color: #0f0f0f !important;
+    fill: #0f0f0f !important;
+}
+
+/* ---- Seek bar ---- */
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #progress-bar {
+    grid-column: 4 / 11 !important;
+    grid-row: 3 !important;
+    position: relative !important;
+    inset: auto !important;
+    transform: none !important;
+    width: auto !important;
+    height: 16px !important;
+    margin: 0 10px !important;
+    --paper-slider-height: 4px;
+}
+
+/* paper-slider reserves 17px per side for its 34px knob; fit it to 16px. */
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #progress-bar #sliderContainer {
+    width: 100% !important;
+    height: 16px !important;
+    margin: 0 !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #progress-bar .bar-container,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #progress-bar #sliderKnob {
+    height: 16px !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #progress-bar #sliderBar {
+    padding: 6px 0 !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #progress-bar #progressContainer {
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.22) !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #progress-bar #sliderKnob {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #progress-bar .slider-knob-inner {
+    width: 12px !important;
+    height: 12px !important;
+    margin: 0 !important;
+    box-sizing: border-box;
+    background: #ffffff !important;
+    border-color: #ffffff !important;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #progress-bar:hover .slider-knob-inner,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #progress-bar:focus-within .slider-knob-inner {
+    opacity: 1;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #progress-bar::before,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #progress-bar::after {
+    position: absolute;
+    top: 0;
+    font-size: 11px;
+    line-height: 16px;
+    color: #c8c8c8;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* Elapsed and total time on either side, outside the 10px margins. */
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #progress-bar::before {
+    content: attr(data-ymm-elapsed);
+    right: calc(100% + 10px);
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #progress-bar::after {
+    content: attr(data-ymm-duration);
+    left: calc(100% + 10px);
+}
+
+/* ---- Captions and expand next to the seek bar; volume at the far right ---- */
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #volume-slider,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .volume,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .captions,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .toggle-player-page-button {
+    grid-row: 1 / -1 !important;
+    align-self: center !important;
+    margin: 0 !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .volume,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .captions,
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .toggle-player-page-button {
+    justify-self: center !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #volume-slider {
+    grid-column: 15 !important;
+    justify-self: stretch !important;
+    position: relative;
+    width: auto !important;
+    margin-left: 16px !important;
+    opacity: 1 !important;
+    /*
+     * YouTube Music enables the slider only while #right-controls is
+     * hovered. display: contents gives that box no area, so it is never
+     * hovered and clicks fell through to the bar, which opens the
+     * player page.
+     */
+    pointer-events: auto !important;
+    overflow: visible !important;
+    --paper-slider-height: 4px;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #volume-slider #progressContainer {
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.24) !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #volume-slider #primaryProgress {
+    background: #ffffff !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #volume-slider .slider-knob-inner {
+    background-color: #ffffff !important;
+    border-color: #ffffff !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #custom-volume-value-data {
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    transform: translateY(-50%);
+    width: 36px !important;
+    margin: 0;
+    padding-left: 6px;
+    font-size: 12px;
+    font-weight: 400 !important;
+    color: #c8c8c8;
+    font-variant-numeric: tabular-nums;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .volume {
+    grid-column: 17 !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"]::after {
+    content: "";
+    grid-column: 14;
+    grid-row: 1 / -1;
+    align-self: center;
+    justify-self: center;
+    width: 1px;
+    height: 20px;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .captions {
+    grid-column: 12 !important;
+}
+
+html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .toggle-player-page-button {
+    grid-column: 13 !important;
+}
+
+/* ---- Narrower windows ---- */
+
+/*
+ * YouTube Music hides the cover below 936px and shuffle, repeat and the
+ * volume controls below 1150px. Glass decides that itself, below.
+ */
+@media (max-width: 1149px) {
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .thumbnail-image-wrapper,
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .thumbnail-image-wrapper .image,
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .shuffle,
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .repeat,
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .volume {
         display: block !important;
     }
 
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .spinner-container {
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #volume-slider {
+        display: flex !important;
+    }
+
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .expand-button {
         display: none !important;
     }
+}
 
-    /*
-     * Instant feedback: on click the script sets data-ymm-pending to the
-     * state the player is heading to, and this draws that icon (YouTube
-     * Music's own shapes) until YouTube swaps its icon about 250 ms later.
-     */
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #play-pause-button[data-ymm-pending] yt-icon {
-        opacity: 0 !important;
+/*
+ * Every step down gives the card room back: the card is the side that
+ * matters, so the centre and the card's own extras shrink first.
+ */
+
+/* Up to 1439px: tighter transport, no view count line in the card. */
+@media (max-width: 1439px) {
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] {
+        --ymm-pad: 40px;
     }
 
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #play-pause-button[data-ymm-pending]::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        margin: auto;
-        width: 22px;
-        height: 22px;
-        background: #0f0f0f;
-        -webkit-mask: var(--ymm-pending-icon) center / contain no-repeat;
-        mask: var(--ymm-pending-icon) center / contain no-repeat;
-        pointer-events: none;
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .middle-controls-buttons {
+        grid-template-columns: 1px auto 28px;
     }
 
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #play-pause-button[data-ymm-pending="pause"] {
-        --ymm-pending-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 3A1.5 1.5 0 005 4.5v15A1.5 1.5 0 006.5 21h2a1.5 1.5 0 001.5-1.5v-15A1.5 1.5 0 008.5 3h-2Zm9 0A1.5 1.5 0 0014 4.5v15a1.5 1.5 0 001.5 1.5h2a1.5 1.5 0 001.5-1.5v-15A1.5 1.5 0 0017.5 3h-2Z'/%3E%3C/svg%3E");
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .middle-controls-buttons[data-ymm-views]::after {
+        display: none;
     }
 
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #play-pause-button[data-ymm-pending="play"] {
-        --ymm-pending-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 4.623V19.38a1.5 1.5 0 002.26 1.29L22 12 7.26 3.33A1.5 1.5 0 005 4.623Z'/%3E%3C/svg%3E");
-    }
-
-    /*
-     * Every YouTube Music icon button wraps a <button> with a fixed pixel
-     * size. Make it fill its host so the icon centres at any host size.
-     */
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar yt-icon-button {
-        padding: 0 !important;
-        box-sizing: border-box !important;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar yt-icon-button > #button {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        width: 100% !important;
-        height: 100% !important;
-        padding: 0 !important;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar yt-icon-button yt-icon {
-        width: 20px !important;
-        height: 20px !important;
-    }
-
-    /* ---- Now playing card ---- */
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .middle-controls {
-        grid-column: 1 / 3 !important;
-        grid-row: 1 / -1 !important;
-        justify-self: stretch !important;
-        display: flex !important;
-        align-items: center !important;
-        gap: 12px;
-        width: auto !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        height: 64px !important;
-        box-sizing: border-box;
-        margin: 0 !important;
-        padding: 6px !important;
-        border-radius: 16px;
-        background: rgba(255, 255, 255, 0.07);
-        box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.16),
-            inset 0 0 0 1px rgba(255, 255, 255, 0.07);
-    }
-
-    /*
-     * Track change: the wrapper paints the previous cover (--ymm-art-under,
-     * set by the script) under the image, or a shimmering placeholder before
-     * the first one. The image stays invisible until loaded (no broken-image
-     * icon); the script then fades it in over the old cover.
-     */
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .thumbnail-image-wrapper {
-        flex: none !important;
-        width: 52px !important;
-        height: 52px !important;
-        margin: 0 !important;
-        border-radius: 10px;
-        overflow: hidden;
-        background:
-            var(--ymm-art-under, none) center / cover no-repeat,
-            linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%) -150% 0 / 200% 100% no-repeat,
-            rgba(255, 255, 255, 0.08);
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .thumbnail-image-wrapper:not([data-ymm-art="ready"]) {
-        animation: ymm-shimmer-art 1.4s linear infinite;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .thumbnail-image-wrapper .image {
-        width: 52px !important;
-        height: 52px !important;
-        object-fit: cover;
-        border-radius: 10px;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .thumbnail-image-wrapper:not([data-ymm-art="ready"]) .image {
-        opacity: 0;
-    }
-
-    /* Between tracks: a skeleton of the title and byline instead of a gap. */
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .middle-controls[data-ymm-loading] .content-info-wrapper {
-        align-self: stretch !important;
-        border-radius: 6px;
-        background:
-            linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%) -150% 0 / 200% 100% no-repeat,
-            linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12)) 0 12px / 55% 12px no-repeat,
-            linear-gradient(rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.07)) 0 32px / 35% 10px no-repeat;
-        animation: ymm-shimmer-text 1.4s linear infinite;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .middle-controls[data-ymm-loading] .content-info-wrapper > * {
-        opacity: 0;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .content-info-wrapper {
-        flex: 1 1 0 !important;
-        min-width: 0 !important;
-        max-width: none !important;
-        margin: 0 !important;
-    }
-
-    /*
-     * Title and byline keep their full width and are clipped by the info
-     * wrapper; the script adds ymm-marquee when they overflow, with the
-     * overflow in --ymm-marquee-distance.
-     */
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .content-info-wrapper .title,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .content-info-wrapper .byline {
-        flex: none !important;
-        width: max-content !important;
-        max-width: none !important;
-        overflow: visible !important;
-        text-overflow: clip !important;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .ymm-marquee {
-        animation: ymm-marquee var(--ymm-marquee-duration, 8s) ease-in-out
-            infinite alternate;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .content-info-wrapper:hover .ymm-marquee {
-        animation-play-state: paused;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .content-info-wrapper .title {
-        font-size: 15px !important;
-        font-weight: 500 !important;
-        line-height: 20px !important;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .content-info-wrapper .byline-wrapper,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .content-info-wrapper .byline {
-        font-size: 12px !important;
-        line-height: 16px !important;
-        color: #d6d6d6 !important;
-    }
-
-    /*
-     * Divider | views above the like pill | menu. Songs have no counts:
-     * then the pill is centred on its own. The middle column has a fixed
-     * width so the card keeps its layout from track to track.
-     */
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .middle-controls-buttons {
-        flex: none !important;
-        display: grid !important;
-        grid-template-columns: 1px 132px 28px;
-        grid-template-rows: auto auto;
-        align-items: center;
-        justify-items: center;
-        column-gap: 8px;
-        row-gap: 3px;
-        margin: 0 !important;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .middle-controls-buttons::before {
-        content: "";
-        grid-column: 1;
-        grid-row: 1 / -1;
-        width: 1px;
-        height: 36px;
-        background: rgba(255, 255, 255, 0.1);
-    }
-
-    /*
-     * Counts and times come from data-ymm-* attributes the script sets on
-     * YouTube Music's own elements and are drawn as pseudo-elements: adding
-     * nodes inside its controls broke its re-rendering.
-     */
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .middle-controls-buttons[data-ymm-views]::after {
-        content: attr(data-ymm-views);
-        display: block;
-        grid-column: 2;
-        grid-row: 1;
-        font-size: 11px;
-        line-height: 13px;
-        color: #aaaaaa;
-        white-space: nowrap;
-        max-width: 132px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        font-variant-numeric: tabular-nums;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .middle-controls-buttons:not([data-ymm-views]) {
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .middle-controls-buttons[data-ymm-views] {
         row-gap: 0;
     }
 
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .middle-controls-buttons:not([data-ymm-views]) #like-button-renderer {
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .middle-controls-buttons #like-button-renderer {
         grid-row: 1 / -1;
     }
+}
 
-    /* Like / dislike as one wide, low pill: [thumb up  56 mln | thumb down]. */
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #like-button-renderer {
-        grid-column: 2;
-        grid-row: 2;
-        display: flex !important;
-        align-items: center;
-        height: 24px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.1);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-        overflow: hidden;
+/* Up to 1239px: the like pill loses its count. */
+@media (max-width: 1239px) {
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] {
+        --ymm-pad: 16px;
     }
 
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #like-button-renderer > .like-button-wrapper {
-        order: 0;
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #like-button-renderer[data-ymm-likes]::after {
+        display: none;
+    }
+}
+
+/* Up to 1023px: no shuffle, repeat, captions or dislike. */
+@media (max-width: 1023px) {
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] {
+        --ymm-pad: 12px;
+        --ymm-shuffle: 0px;
+        --ymm-captions: 0px;
+        padding: 0 8px !important;
     }
 
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #like-button-renderer[data-ymm-likes]::after {
-        content: attr(data-ymm-likes);
-        display: block;
-        order: 1;
-        padding: 0 10px 0 0;
-        font-size: 11px;
-        line-height: 24px;
-        color: #e0e0e0;
-        white-space: nowrap;
-        font-variant-numeric: tabular-nums;
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .shuffle,
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .repeat,
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .captions,
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #like-button-renderer > yt-button-shape {
+        display: none !important;
+    }
+}
+
+/*
+ * Up to 819px: the card is cover and text only (like and the menu are on
+ * the player page, one click on the bar away); no expand button.
+ */
+@media (max-width: 819px) {
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] {
+        --ymm-expand: 0px;
     }
 
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #like-button-renderer > yt-button-shape {
-        order: 2;
-        box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.12);
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .toggle-player-page-button,
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .middle-controls-buttons {
+        display: none !important;
     }
 
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #like-button-renderer yt-button-shape,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #like-button-renderer > .like-button-wrapper {
-        display: flex !important;
-        width: auto !important;
-        height: 24px !important;
-        margin: 0 !important;
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .middle-controls {
+        gap: 10px;
     }
 
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #like-button-renderer button {
-        width: 40px !important;
-        min-width: 0 !important;
-        height: 24px !important;
-        padding: 0 !important;
-        margin: 0 !important;
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .thumbnail-image-wrapper,
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .thumbnail-image-wrapper .image {
+        width: 44px !important;
+        height: 44px !important;
+    }
+}
+
+/*
+ * Up to 639px: no room for the volume slider, so the transport no longer
+ * needs to stay centred: card | transport | mute, the card takes the rest.
+ */
+@media (max-width: 639px) {
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] {
+        grid-template-columns:
+            minmax(0, 1fr) 0
+            36px 10px 0 40px 48px 40px 0 10px 36px
+            0 0 0 0 0 40px !important;
     }
 
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #like-button-renderer .ytSpecButtonShapeNextIcon,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #like-button-renderer .ytSpecButtonShapeNextIcon > * {
-        width: 16px !important;
-        height: 16px !important;
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #volume-slider,
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"]::after {
+        display: none !important;
     }
 
-    /* The "more" (three dots) menu. */
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .middle-controls-buttons ytmusic-menu-renderer {
-        grid-column: 3;
-        grid-row: 1 / -1;
-        margin: 0 !important;
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .middle-controls {
+        margin-right: 8px !important;
+    }
+}
+
+/* Up to 479px: the times beside the seek bar give their room to the card. */
+@media (max-width: 479px) {
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] {
+        grid-template-columns:
+            minmax(0, 1fr) 0
+            0 8px 0 40px 48px 40px 0 8px 0
+            0 0 0 0 0 40px !important;
     }
 
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .middle-controls-buttons ytmusic-menu-renderer button {
-        width: 28px !important;
-        min-width: 0 !important;
-        height: 28px !important;
-        padding: 0 !important;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .middle-controls-buttons ytmusic-menu-renderer .ytSpecButtonShapeNextIcon,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .middle-controls-buttons ytmusic-menu-renderer .ytSpecButtonShapeNextIcon > * {
-        width: 18px !important;
-        height: 18px !important;
-    }
-
-    /* ---- Transport ---- */
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .shuffle,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .previous-button,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #play-pause-button,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .next-button,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .repeat {
-        grid-row: 2 !important;
-        justify-self: center !important;
-        align-self: center !important;
-        margin: 0 !important;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .shuffle {
-        grid-column: 5 !important;
-    }
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .previous-button {
-        grid-column: 6 !important;
-    }
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #play-pause-button {
-        grid-column: 7 !important;
-    }
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .next-button {
-        grid-column: 8 !important;
-    }
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .repeat {
-        grid-column: 9 !important;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .shuffle,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .previous-button,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .next-button,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .repeat,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .volume,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .captions,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .toggle-player-page-button {
-        width: 32px !important;
-        height: 32px !important;
-        color: #c8c8c8 !important;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #play-pause-button {
-        width: 40px !important;
-        height: 40px !important;
-        border-radius: 999px;
-        background: #ffffff;
-        color: #0f0f0f !important;
-        --iron-icon-fill-color: #0f0f0f;
-        transition: transform 0.15s;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #play-pause-button:hover {
-        transform: scale(1.06);
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #play-pause-button yt-icon {
-        width: 22px !important;
-        height: 22px !important;
-        color: #0f0f0f !important;
-        fill: #0f0f0f !important;
-    }
-
-    /* ---- Seek bar ---- */
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #progress-bar {
-        grid-column: 4 / 11 !important;
-        grid-row: 3 !important;
-        position: relative !important;
-        inset: auto !important;
-        transform: none !important;
-        width: auto !important;
-        height: 16px !important;
-        margin: 0 10px !important;
-        --paper-slider-height: 4px;
-    }
-
-    /* paper-slider reserves 17px per side for its 34px knob; fit it to 16px. */
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #progress-bar #sliderContainer {
-        width: 100% !important;
-        height: 16px !important;
-        margin: 0 !important;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #progress-bar .bar-container,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #progress-bar #sliderKnob {
-        height: 16px !important;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #progress-bar #sliderBar {
-        padding: 6px 0 !important;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #progress-bar #progressContainer {
-        border-radius: 999px;
-        overflow: hidden;
-        background: rgba(255, 255, 255, 0.22) !important;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #progress-bar #sliderKnob {
-        display: flex !important;
-        align-items: center;
-        justify-content: center;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #progress-bar .slider-knob-inner {
-        width: 12px !important;
-        height: 12px !important;
-        margin: 0 !important;
-        box-sizing: border-box;
-        background: #ffffff !important;
-        border-color: #ffffff !important;
-        opacity: 0;
-        transition: opacity 0.15s;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #progress-bar:hover .slider-knob-inner,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #progress-bar:focus-within .slider-knob-inner {
-        opacity: 1;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #progress-bar::before,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #progress-bar::after {
-        position: absolute;
-        top: 0;
-        font-size: 11px;
-        line-height: 16px;
-        color: #c8c8c8;
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-    }
-
-    /* Elapsed and total time on either side, outside the 10px margins. */
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #progress-bar::before {
-        content: attr(data-ymm-elapsed);
-        right: calc(100% + 10px);
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #progress-bar::after {
-        content: attr(data-ymm-duration);
-        left: calc(100% + 10px);
-    }
-
-    /* ---- Captions and expand next to the seek bar; volume at the far right ---- */
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #volume-slider,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .volume,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .captions,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .toggle-player-page-button {
-        grid-row: 1 / -1 !important;
-        align-self: center !important;
-        margin: 0 !important;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .volume,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .captions,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .toggle-player-page-button {
-        justify-self: center !important;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #volume-slider {
-        grid-column: 15 !important;
-        justify-self: stretch !important;
-        position: relative;
-        width: auto !important;
-        margin-left: 16px !important;
-        opacity: 1 !important;
-        /*
-         * YouTube Music enables the slider only while #right-controls is
-         * hovered. display: contents gives that box no area, so it is never
-         * hovered and clicks fell through to the bar, which opens the
-         * player page.
-         */
-        pointer-events: auto !important;
-        overflow: visible !important;
-        --paper-slider-height: 4px;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #volume-slider #progressContainer {
-        border-radius: 999px;
-        overflow: hidden;
-        background: rgba(255, 255, 255, 0.24) !important;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #volume-slider #primaryProgress {
-        background: #ffffff !important;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #volume-slider .slider-knob-inner {
-        background-color: #ffffff !important;
-        border-color: #ffffff !important;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar #custom-volume-value-data {
-        position: absolute;
-        top: 50%;
-        left: 100%;
-        transform: translateY(-50%);
-        width: 36px !important;
-        margin: 0;
-        padding-left: 6px;
-        font-size: 12px;
-        font-weight: 400 !important;
-        color: #c8c8c8;
-        font-variant-numeric: tabular-nums;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .volume {
-        grid-column: 17 !important;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar::after {
-        content: "";
-        grid-column: 14;
-        grid-row: 1 / -1;
-        align-self: center;
-        justify-self: center;
-        width: 1px;
-        height: 20px;
-        background: rgba(255, 255, 255, 0.12);
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .captions {
-        grid-column: 12 !important;
-    }
-
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .toggle-player-page-button {
-        grid-column: 13 !important;
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #progress-bar::before,
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] #progress-bar::after {
+        display: none;
     }
 }
 
@@ -683,9 +846,9 @@ html[data-ymm-bar-style="glass"] ytmusic-player-bar .ymm-stat {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .ymm-marquee,
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .thumbnail-image-wrapper:not([data-ymm-art="ready"]),
-    html[data-ymm-bar-style="glass"] ytmusic-player-bar .middle-controls[data-ymm-loading] .content-info-wrapper {
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .ymm-marquee,
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .thumbnail-image-wrapper:not([data-ymm-art="ready"]),
+    html[data-ymm-bar-style="glass"] ytmusic-player-bar[slot="player-bar"] .middle-controls[data-ymm-loading] .content-info-wrapper {
         animation: none;
     }
 }

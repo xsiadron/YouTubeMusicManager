@@ -7,6 +7,9 @@
 html:not([data-ymm-bar-style="glass"]) #volume-slider.ytmusic-player-bar {
     opacity: 1 !important;
     width: 300px !important;
+    /* #right-controls can end up narrower than its content; never squeeze
+       the slider down to its knob. */
+    flex-shrink: 0 !important;
 }
 
 html:not([data-ymm-bar-style="glass"]) #volume-slider .slider-knob-inner {
@@ -18,8 +21,11 @@ html:not([data-ymm-bar-style="glass"]) #volume-slider #primaryProgress {
     background: #fff !important;
 }
 
-/* YouTube Music sets a fixed inline width here; let it size to its content. */
-html:not([data-ymm-bar-style="glass"]) #left-controls.ytmusic-player-bar {
+/* YouTube Music gives both groups the same fixed inline width (measured from
+   the left one, and wrong after time in Glass). The wider volume slider does
+   not fit that, so let both size to their content. */
+html:not([data-ymm-bar-style="glass"]) #left-controls.ytmusic-player-bar,
+html:not([data-ymm-bar-style="glass"]) #right-controls.ytmusic-player-bar {
     width: auto !important;
 }
 
@@ -35,12 +41,15 @@ html:not([data-ymm-bar-style="glass"]) .expand-button.ytmusic-player-bar {
     transform: rotate(180deg) !important;
 }
 
-/* Narrow-window layout, shared by both bar styles. */
+/*
+ * Narrow-window layout of the classic bar. Glass has its own breakpoints
+ * in bar-glass.css; these rules stretched its cover across the window.
+ */
 @media (max-width: 935px) {
-    .thumbnail-image-wrapper.ytmusic-player-bar,
-    .image.ytmusic-player-bar,
-    .time-info.ytmusic-player-bar,
-    .thumbs.ytmusic-player-bar {
+    html:not([data-ymm-bar-style="glass"]) .thumbnail-image-wrapper.ytmusic-player-bar,
+    html:not([data-ymm-bar-style="glass"]) .image.ytmusic-player-bar,
+    html:not([data-ymm-bar-style="glass"]) .time-info.ytmusic-player-bar,
+    html:not([data-ymm-bar-style="glass"]) .thumbs.ytmusic-player-bar {
         position: absolute !important;
         margin-bottom: 100px !important;
         padding: 10px !important;
@@ -49,15 +58,143 @@ html:not([data-ymm-bar-style="glass"]) .expand-button.ytmusic-player-bar {
         left: 0 !important;
     }
 
-    .image.ytmusic-player-bar {
+    html:not([data-ymm-bar-style="glass"]) .image.ytmusic-player-bar {
         width: 52px !important;
         height: 52px !important;
         padding: 0 !important;
         transform: translate(0px, -18px) !important;
     }
 
-    .thumbs.ytmusic-player-bar {
+    html:not([data-ymm-bar-style="glass"]) .thumbs.ytmusic-player-bar {
         margin-left: 52px !important;
         transform: translateY(-10px) !important;
+    }
+}
+
+/*
+ * One-time notice (index.js, showGlassNotice): a small card above the
+ * player bar, bottom right, in the style of the Glass bar.
+ */
+#ymm-notice {
+    position: fixed;
+    right: 24px;
+    bottom: 104px;
+    z-index: 2200;
+    box-sizing: border-box;
+    width: 340px;
+    max-width: calc(100vw - 48px);
+    padding: 16px 16px 14px;
+    border-radius: 16px;
+    background: rgba(20, 20, 24, 0.82);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 16px 40px rgba(0, 0, 0, 0.35);
+    color: #ffffff;
+    font-family: Roboto, Arial, sans-serif;
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+    transition:
+        opacity 0.3s ease-out,
+        transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+#ymm-notice.ymm-notice-visible {
+    opacity: 1;
+    transform: none;
+}
+
+#ymm-notice .ymm-notice-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    color: #c8c8c8;
+}
+
+#ymm-notice .ymm-notice-brand img {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+}
+
+#ymm-notice .ymm-notice-tag {
+    margin-left: auto;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    font-size: 11px;
+    color: #aaaaaa;
+}
+
+#ymm-notice .ymm-notice-title {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+}
+
+#ymm-notice .ymm-notice-text {
+    margin: 0 0 14px;
+    font-size: 13px;
+    line-height: 18px;
+    color: #c8c8c8;
+}
+
+#ymm-notice .ymm-notice-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+#ymm-notice button {
+    height: 32px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        background-color 0.15s,
+        transform 0.15s;
+}
+
+#ymm-notice button:active {
+    transform: scale(0.97);
+}
+
+#ymm-notice button:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}
+
+#ymm-notice .ymm-notice-primary {
+    background: #ffffff;
+    color: #0f0f0f;
+}
+
+#ymm-notice .ymm-notice-primary:hover {
+    background: #e6e6e6;
+}
+
+#ymm-notice .ymm-notice-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+#ymm-notice .ymm-notice-secondary:hover {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #ymm-notice {
+        transition: none;
     }
 }

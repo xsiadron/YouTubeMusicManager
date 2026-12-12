@@ -22,7 +22,8 @@ function showDevBadgeIfUnpacked() {
 // Player bar style: the content script listens for this key and restyles
 // open YouTube Music tabs as soon as it changes.
 const BAR_STYLE_KEY = "barStyle";
-const DEFAULT_BAR_STYLE = "classic";
+// Glass is the default since 1.3.1; matches index.js.
+const DEFAULT_BAR_STYLE = "glass";
 
 function setupBarStylePicker() {
     const radios = document.querySelectorAll('input[name="barStyle"]');
