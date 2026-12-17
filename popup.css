@@ -84,9 +84,6 @@ input:checked + .slider:before {
 .popup-logo {
     width: 28px;
     height: 28px;
-    border-radius: 6px;
-    background: #fff;
-    box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.1);
 }
 .popup-title {
     font-size: 1.13rem;
@@ -441,6 +438,9 @@ input:checked + .slider:before {
     border: 0;
 }
 .bar-style-title {
+    /* Floated so the legend sits inside the fieldset padding, not on its top edge. */
+    float: left;
+    width: 100%;
     padding: 0;
     margin-bottom: 12px;
     font-size: 14px;
@@ -448,6 +448,7 @@ input:checked + .slider:before {
     color: #fff;
 }
 .bar-style-options {
+    clear: both;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;

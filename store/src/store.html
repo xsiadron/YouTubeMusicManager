@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>YouTube Music Manager – store assets</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; }
+body { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+.frame { position: relative; overflow: hidden; background: #0f0f0f; }
+h1 { margin: 0; font-size: 44px; line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; }
+.sub { margin: 12px 0 0; font-size: 20px; line-height: 1.45; color: #aaaaaa; }
+.label { font-size: 15px; font-weight: 600; color: #aaaaaa; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+.label b { color: #fff; font-weight: 600; }
+.tag { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #272727; color: #aaa; }
+.tag.new { background: #fff; color: #0f0f0f; }
+.crop { position: relative; overflow: hidden; border-radius: 12px; box-shadow: 0 0 0 1px rgba(255,255,255,0.08); }
+.crop img { position: absolute; display: block; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const CAP = "../cap/";
+// Crop a region of a 1440x900 capture (CSS px), shown `w` pixels wide.
+function crop(file, x, y, w0, h0, w, extra = "", base = 1440) {
+    const s = w / w0;
+    return `<div class="crop" style="width:${w}px;height:${Math.round(h0 * s)}px;${extra}">
+      <img src="${CAP}${file}.png" style="width:${base * s}px;left:${-x * s}px;top:${-y * s}px"></div>`;
+}
+const bar = (f) => ({ glass2x: 813, classic2x: 828, before2x: 828 })[f];
+
+const pages = {
+    icon: (s) => `<img src="icon.png" style="display:block;width:${s}px;height:${s}px">`,
+    storeicon: () => `<div style="width:128px;height:128px;padding:16px"><img src="icon.png" style="display:block;width:96px;height:96px"></div>`,
+
+    // 1. The real thing, nothing added.
+    s1: () => `<div class="frame" style="width:1280px;height:800px"><img src="${CAP}glass2x.png" style="width:1280px;height:800px;display:block"></div>`,
+
+    // 2. Before / Classic / Glass, full bars, same song, same moment.
+    s2: () => {
+        const row = (f, tag, cls, text, mt) => `<div style="margin-top:${mt}px"><div class="label"><span class="tag ${cls}">${tag}</span><span>${text}</span></div>
+            ${crop(f, 0, bar(f), 1440, 900 - bar(f), 1184)}</div>`;
+        return `<div class="frame" style="width:1280px;height:800px;padding:150px 48px 0">
+          <h1>Same YouTube Music. A better player bar.</h1>
+          <p class="sub">Exact volume as a percentage, a slider that is always visible, and a new Glass style.</p>
+          ${row("before2x", "BEFORE", "", "YouTube Music: the volume slider hides until you hover, no number", 56)}
+          ${row("classic2x", "CLASSIC", "new", "<b>Classic</b> keeps the original look, with the slider and percentage always on", 44)}
+          ${row("glass2x", "GLASS", "new", "<b>Glass</b> adds a cover card with views and likes and a clear seek bar", 44)}
+        </div>`;
+    },
+
+    // 3. Popup: style switch and Auto-Pause.
+    s3: () => `<div class="frame" style="width:1280px;height:800px">
+      <div style="position:absolute;left:64px;top:190px;width:560px">
+        <h1>Glass or Classic.<br>Switch in one click.</h1>
+        <div style="margin-top:40px;padding-top:32px;border-top:1px solid #272727">
+          <div style="font-size:24px;font-weight:700">Auto-Pause Manager</div>
+          <p class="sub" style="margin-top:8px">Music pauses when another tab plays sound, like a video or a call, and resumes when it stops.</p>
+        </div>
+      </div>
+      <img src="${CAP}popup2x.png" style="position:absolute;right:96px;top:152px;width:480px;border-radius:14px;box-shadow:0 0 0 1px rgba(255,255,255,0.1),0 30px 80px rgba(0,0,0,0.6)">
+    </div>`,
+
+    // 4. Classic, real page.
+    s4: () => `<div class="frame" style="width:1280px;height:800px"><img src="${CAP}classic2x.png" style="width:1280px;height:800px;display:block"></div>`,
+
+    promo: () => `<div class="frame" style="width:440px;height:280px">
+      <div style="position:absolute;left:20px;top:26px;display:flex;align-items:center;gap:14px">
+        <img src="icon.png" style="width:56px;height:56px">
+        <div style="font-size:22px;font-weight:700;line-height:1.15">YouTube Music<br>Manager</div>
+      </div>
+      <div style="position:absolute;left:20px;top:110px;font-size:15px;color:#aaa">Glass player bar · Volume % · Auto-Pause</div>
+      <div style="position:absolute;left:20px;bottom:24px">${crop("glass-narrow", 0, 433, 760, 87, 400, "border-radius:10px", 760)}</div>
+    </div>`,
+
+    marquee: () => `<div class="frame" style="width:1400px;height:560px">
+      <div style="position:absolute;left:72px;top:72px">
+        <div style="display:flex;align-items:center;gap:14px;font-size:20px;font-weight:600"><img src="icon.png" style="width:44px;height:44px">YouTube Music Manager</div>
+        <h1 style="font-size:58px;margin-top:30px">Your YouTube Music player bar, upgraded.</h1>
+        <p class="sub" style="font-size:22px">Glass style · Exact volume % · Auto-Pause when other tabs play sound</p>
+      </div>
+      <div style="position:absolute;left:40px;bottom:48px">${crop("glass2x", 0, 813, 1440, 87, 1320, "border-radius:16px")}</div>
+    </div>`,
+};
+const p = q.get("p") || "s1";
+const m = /^icon(\d+)$/.exec(p);
+document.getElementById("root").innerHTML = m ? pages.icon(+m[1]) : pages[p]();
+</script>
+</body>
+</html>
