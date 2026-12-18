@@ -487,7 +487,8 @@ function findBylineStats(segments) {
     const viewsText = segmentText(views);
     const likesText = segmentText(likes);
     if (!/\d/.test(viewsText) || !/\d/.test(likesText)) return null;
-    if (/^\d{4}$/.test(likesText)) return null; // A year: "Album • 2017".
+    // A year: "Album • 2017", or with a suffix as in Korean: "2017년".
+    if (/^\d{4}[년年]?$/.test(likesText)) return null;
     return { views, likes, viewsText, likesText };
 }
 
