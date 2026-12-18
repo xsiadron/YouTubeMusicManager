@@ -10,6 +10,9 @@ html:not([data-ymm-bar-style="glass"]) #volume-slider.ytmusic-player-bar {
     /* #right-controls can end up narrower than its content; never squeeze
        the slider down to its knob. */
     flex-shrink: 0 !important;
+    /* YouTube Music only lets the slider take the mouse while the volume
+       icon is hovered; it is always visible here, so always allow it. */
+    pointer-events: auto !important;
 }
 
 html:not([data-ymm-bar-style="glass"]) #volume-slider .slider-knob-inner {
